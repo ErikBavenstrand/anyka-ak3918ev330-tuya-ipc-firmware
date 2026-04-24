@@ -1,0 +1,34 @@
+#!/bin/sh
+# Custom boot script: runs patched anyka_ipc from SD card
+# Replaces the Tuya cloud-dependent original with local-only RTSP version
+
+# DNS sinkhole — block Tuya cloud via bind mount
+cat > /tmp/hosts << 'EOF'
+127.0.0.1   localhost:localdomain   localhost
+127.0.0.1 a.tuyacn.com
+127.0.0.1 a2.tuyacn.com
+127.0.0.1 a3.tuyacn.com
+127.0.0.1 m2.tuyacn.com
+127.0.0.1 mq.gw.tuyacn.com
+127.0.0.1 a.tuyaeu.com
+127.0.0.1 a2.tuyaeu.com
+127.0.0.1 m2.tuyaeu.com
+127.0.0.1 mq.gw.tuyaeu.com
+127.0.0.1 a.tuyaus.com
+127.0.0.1 a2.tuyaus.com
+127.0.0.1 m2.tuyaus.com
+127.0.0.1 mq.gw.tuyaus.com
+EOF
+mount --bind /tmp/hosts /etc/hosts
+
+# Run patched anyka_ipc from SD card
+chmod +x /mnt/tuya_test/code/anyka_ipc
+/mnt/tuya_test/code/anyka_ipc &
+sleep 2
+
+# Start watchdog
+daemon
+
+# Start WiFi
+/usr/sbin/wifi_driver.sh sta
+/usr/sbin/net_manage.sh &
